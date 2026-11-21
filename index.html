@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel</title>
+<style>
+  html,body{margin:0;height:100%;background:#05031a;color:#9aa3d8;font:600 16px system-ui,sans-serif;display:grid;place-items:center}
+</style>
+</head>
+<body>Abriendo el panel…
+<script>
+(function () {
+  var REPO = "https://api.github.com/repos/mohamedmtair-ui/notes-w3k9/contents/current.json";
+  var ALLOW = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?$/;
+  var status = document.body;
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function dest(base) {
+    base = String(base).replace(/\/$/, "");
+    return base + "/" + (location.search || "") + (location.hash || "");
+  }
+  async function load() {
+    var r = await fetch(REPO + "?ref=main&t=" + Date.now(), {
+      cache: "no-store",
+      headers: { "Accept": "application/vnd.github.raw+json" }
+    });
+    if (!r.ok) throw new Error("http " + r.status);
+    var data = await r.json();
+    if (!data || !ALLOW.test(String(data.url || ""))) throw new Error("url");
+    return String(data.url);
+  }
+  async function go() {
+    var last = "error";
+    for (var i = 0; i < 12; i++) {
+      try {
+        var url = await load();
+        location.replace(dest(url));
+        return;
+      } catch (e) {
+        last = e && e.message ? e.message : "error";
+        status.textContent = "Buscando el panel…";
+        await wait(2000);
+      }
+    }
+    status.textContent = "No se pudo abrir el panel ahora. Prueba de nuevo en un minuto.";
+  }
+  go();
+})();
+</script>
+<noscript>Hace falta JavaScript para abrir el panel.</noscript>
+</body>
+</html>
