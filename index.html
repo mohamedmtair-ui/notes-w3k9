@@ -18,7 +18,11 @@
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function dest(base) {
     base = String(base).replace(/\/$/, "");
-    return base + "/" + (location.search || "") + (location.hash || "");
+    var q = new URLSearchParams(location.search);
+    var v = q.get("v"); q.delete("v");
+    var path = (v === "floor") ? "floor" : "";
+    var qs = q.toString();
+    return base + "/" + path + (qs ? "?" + qs : "") + (location.hash || "");
   }
   async function load() {
     var r = await fetch(REPO + "?ref=main&t=" + Date.now(), {
